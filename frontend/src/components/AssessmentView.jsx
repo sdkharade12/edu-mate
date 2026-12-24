@@ -367,10 +367,32 @@ export async function downloadAnswerKeyDocx(mcqs = [], subjectiveQuestions = [])
                 ),
                 para(
                     [
-                        new TextRun({ text: 'Model Answer:  ', bold: true, size: 20, color: EMERALD, font: 'Calibri' }),
-                        new TextRun({ text: item.model_answer, size: 20, color: GRAY_D, font: 'Calibri' }),
+                        new TextRun({
+                            text: 'Key Answer Points',
+                            bold: true,
+                            size: 20,
+                            color: EMERALD,
+                            font: 'Calibri',
+                        }),
                     ],
-                    { spacing: { before: 80, after: 60 }, indent: { left: convertInchesToTwip(0.1) } },
+                    { spacing: { before: 80, after: 60 } },
+                ),
+
+                ...(item.answer_points ?? []).map(point =>
+                    para(
+                        [
+                            new TextRun({
+                                text: point,
+                                size: 20,
+                                color: GRAY_D,
+                                font: 'Calibri',
+                            }),
+                        ],
+                        {
+                            bullet: { level: 0 },
+                            spacing: { after: 60 },
+                        }
+                    )
                 ),
             );
 
@@ -713,11 +735,16 @@ const AssessmentView = ({ assessmentData }) => {
                             {viewMode === 'answer' && (
                                 <div className="mt-5 pt-4 border-t border-white/[0.08]">
                                     <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">
-                                        Model Answer
+                                        Key Answer Points
                                     </p>
-                                    <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">
-                                        {item.model_answer}
-                                    </p>
+
+                                    <ul className="list-disc pl-5 space-y-2 text-sm text-white/70 leading-relaxed">
+                                        {(item.answer_points ?? []).map((point, pointIndex) => (
+                                            <li key={pointIndex}>
+                                                {point}
+                                            </li>
+                                        ))}
+                                    </ul>
 
                                     {item.explanation && (
                                         <div className="mt-4">
