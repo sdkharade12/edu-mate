@@ -7,6 +7,7 @@ from app.schemas.question_generation.mcq import MCQOutput
 from app.schemas.question_generation.subjective import SubjectiveOutput
 from app.services.prompts import build_mcq_prompt, build_subjective_prompt
 from langchain_openai import OpenAIEmbeddings
+from langchain_ollama import OllamaEmbeddings
 load_dotenv()
 
 BLOOM_LEVELS = (
@@ -25,25 +26,27 @@ open_ai_client = OpenAI(
     base_url="https://generativelanguage.googleapis.com/v1beta/openai",
 )
 
-# open_ai_client = OpenAI(
-#     base_url="http://127.0.0.1:8080/v1",
-#     api_key="sk-local"
-# )
-
-# vector embeddings (must match the model used during chunking/indexing)
+# rohan pls uncomment this if you want to use ollama embeddings instead of openai embeddings
 # def _embedding_model():
 #     return OllamaEmbeddings(
 #         model='nomic-embed-text',
-#         # model='qwen3-embedding:0.6b',
-#         base_url='http://localhost:11434',
+#         base_url='http://localhost:11435',
 #     )
 
+# (for rohan) and comment this if you want to use ollama embeddings instead of openai embeddings
+# vector embeddings (must match the model used during chunking/indexing)
 def _embedding_model():
     return OpenAIEmbeddings(
         model='Qwen3-Embedding-0.6B-GGUF:Q8_0',
         base_url='http://localhost:8081/v1',
         openai_api_key='sk-local',
     )
+
+
+# open_ai_client = OpenAI(
+#     base_url="http://127.0.0.1:8080/v1",
+#     api_key="sk-local"
+# )
 
 # def _embedding_model():
 #     return OpenAIEmbeddings(
@@ -153,8 +156,8 @@ def generate_structured_response(
     response_schema: type[BaseModel],
 ):
     response = open_ai_client.chat.completions.parse(
-        model="gemini-3.5-flash-lite",
-        # model='gemma-4-E4B-it-qat-UD-Q4_K_XL',
+        # model="gemini-3.5-flash-lite",
+        model='gemma-4-E4B-it-qat-UD-Q4_K_XL',
         response_format=response_schema,
         messages=[
             {"role": "system", "content": system_prompt},

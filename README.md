@@ -48,6 +48,7 @@ edu_mate/
 ├── backend/
 │   ├── main.py                              # Uvicorn entrypoint (port 8000)
 │   ├── pyproject.toml                       # Python 3.12+ dependencies (managed with uv)
+│   ├── uv.lock   
 │   └── app/
 │       ├── main.py                          # FastAPI app, DB table init, static frontend mount
 │       ├── api/v1/endpoints/
@@ -191,13 +192,13 @@ cd ~/miniproject/llama-cpp-turboquant
    ```
 
 2. **Environment variables:**
-   Create `backend/.env` if using Gemini:
+   Create `backend/.env` for local secrets. Generate a JWT secret with at least 32 random bytes:
 
    ```bash
-   echo "GEMINI_API_KEY=your_api_key_here" > .env
+   python -c "import secrets; print('SECRET_KEY=' + secrets.token_urlsafe(48))" >> .env
    ```
 
-   > **Note:** Currently, database credentials (`postgresql://edumate_user:edumate_pass@localhost:5432/edumate`), Redis/Valkey (`localhost:6379`), Qdrant (`http://localhost:6333`), and JWT `SECRET_KEY` are defined directly in `backend/app/db/database.py`, `backend/app/core/rq_client.py`, and `backend/app/core/config.py`.
+   Add `GEMINI_API_KEY=your_api_key_here` to the same file if using Gemini. Keep the generated `SECRET_KEY` stable across restarts and instances. Replacing a deployed JWT secret invalidates existing login and password-reset tokens; coordinate any production rotation instead of changing it silently.
 
 3. **Start the FastAPI server** (from inside `backend/`):
 
